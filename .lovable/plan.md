@@ -17,10 +17,16 @@
    - `game_completed` and `results_shared` keep current properties; add `referred: true/false`.
 2. **Identity**: keep PostHog's persistent anonymous ID (localStorage+cookie). Register `is_internal` = true on preview/localhost or when `?internal=1` is opened once (remembered on that device), so you can filter yourself out.
 3. **Referrals**
-   - Share text links become `https://chromatic-daily.lovable.app/?ref=share&utm_source=share&utm_medium=<clipboard|whatsapp|practice_card>&utm_campaign=daily_result`.
+   - The only change to shared messages: the link at the end gains a short tag, e.g. `https://chromatic-daily.lovable.app/?ref=share&utm_source=whatsapp`. Message wording, score, emojis, board and result card stay byte-for-byte the same. Without this tag, shared visits cannot be told apart from direct ones. If you'd rather leave the link untouched, say so and referrals are dropped from the plan.
    - On load with `ref=share`: fire `shared_link_opened` with `share_method` and `is_new_visitor`; store `referred_by_share` as a person property and super-property so later `game_started` / `game_completed` carry it.
 4. **Test**: small vitest for share-link building and referral detection.
 5. Update `ANALYTICS.md`.
+
+## Safety rules (from your second note)
+- No changes to scoring, difficulty, daily results, saved history, summary screen or practice mode.
+- Analytics calls only get added next to existing ones; each stays wrapped so a failure can never stop a game, summary or share.
+- No saved player data is reset, migrated or deleted.
+- Regression check before finishing: same score for a played game, summary shows the same results, saved history unchanged, WhatsApp/clipboard text identical apart from the link tag, link opens the game, events fire, checked at phone and desktop sizes.
 
 ## Done by you in PostHog (step-by-step guide included)
 Dashboards, funnels and retention live in PostHog and need a personal API key that this project can't safely hold. I'll write exact setup steps in `ANALYTICS.md`:
