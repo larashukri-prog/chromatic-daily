@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import * as htmlToImage from 'html-to-image';
 import { Button } from '@/components/ui/button';
 import { Target, Trophy, Crown, Brain, Share2, Loader2 } from 'lucide-react';
+import { buildShareUrl } from '@/lib/analytics';
 
 export type SessionStats = {
   roundsPlayed: number;
@@ -91,7 +92,7 @@ export function SessionReport({ stats, onResume, onShare, onRestart, onMainMenu 
       onShare?.();
 
       const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-      const caption = `My Chromatic Practice Stats ⚡️\nRounds: ${stats.roundsPlayed} · Consistency: ${consistency}% · Wins: ${stats.totalCorrect}\n\nhttps://chromatic-daily.lovable.app`;
+      const caption = `My Chromatic Practice Stats ⚡️\nRounds: ${stats.roundsPlayed} · Consistency: ${consistency}% · Wins: ${stats.totalCorrect}\n\n${buildShareUrl('practice_card')}`;
 
       const canShareFiles =
         typeof navigator !== 'undefined' &&

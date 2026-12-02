@@ -1,4 +1,5 @@
 // Chromatic Daily - Game Logic
+import { buildShareUrl, type ShareMethod } from './analytics';
 
 export interface ColorDef {
   name: string;
@@ -574,6 +575,7 @@ export function generateShareText(
     tilesDecoded: number;
     visualStyles?: string;
   },
+  shareMethod?: ShareMethod,
 ): string {
   const { dayName } = getDayInfo();
   const dayNum = getDayNumber();
@@ -633,7 +635,8 @@ export function generateShareText(
     lines.push(`⏱️ Peak: ${peak}`);
   }
 
+  const shareUrl = shareMethod ? buildShareUrl(shareMethod) : 'https://chromatic-daily.lovable.app';
   lines.push('');
-  lines.push('Play Chromatic: https://chromatic-daily.lovable.app');
+  lines.push(`Play Chromatic: ${shareUrl}`);
   return lines.join('\n');
 }

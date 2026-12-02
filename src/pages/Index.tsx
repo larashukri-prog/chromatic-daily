@@ -22,7 +22,7 @@ import {
   type StageKey,
 } from '@/lib/game';
 import { generateFreePlayPuzzle } from '@/lib/freeplay';
-import { trackVirtualPageview, trackEngagement, track, trackOnce, trackOncePersistent } from '@/lib/analytics';
+import { trackVirtualPageview, trackEngagement, track, trackOnce, trackOncePersistent, isReferredByShare } from '@/lib/analytics';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
@@ -87,6 +87,7 @@ const Index = () => {
   const [ddaLevel, setDdaLevel] = useState<DDALevel>('standard');
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const hasStartedPlaying = useRef(false);
+  const isRestartingPracticeRef = useRef(false);
 
   // --- Game juice state ---
   const [tileFx, setTileFx] = useState<Record<number, 'fill' | 'clear' | 'shake' | 'ripple'>>({});
@@ -272,6 +273,14 @@ const Index = () => {
     setTotalAttemptsUsed(info.totalAttemptsUsed);
     setSavedRounds(info.rounds);
 
+    if (window.location.pathname === '/') {
+      trackOnce('homepage_viewed', 'homepage_viewed', {
+        path: '/',
+        already_finished_today: info.finished,
+        referred: isReferredByShare(),
+      });
+    }
+
     if (info.finished) {
       setAlreadyFinished(true);
       const lastRound = info.rounds[info.rounds.length - 1];
@@ -389,18 +398,33 @@ const Index = () => {
 
   const startGame = useCallback(() => {
     if (alreadyFinished && !isFreeplay) return;
+    const today = getTodayString();
+    const referred = isReferredByShare();
+    if (!isFreeplay) {
+      trackOncePersistent(`daily_session_${today}`, 'game_session_started', {
+        game_mode: 'daily',
+        challenge_id: today,
+        puzzle_id: today,
+        day_number: dayNum,
+        difficulty: difficultyName,
+        referred,
+      });
+    }
     track('game_started', {
-      puzzle_id: getTodayString(),
+      puzzle_id: today,
       round_number: roundIndex + 1,
+      attempt_number: roundIndex + 1,
+      is_first_attempt: !isFreeplay && roundIndex === 0 && totalAttemptsUsed === 0,
       day_number: dayNum,
       difficulty: difficultyName,
       mode,
       game_mode: isFreeplay ? 'practice' : 'daily',
-      challenge_id: isFreeplay ? undefined : getTodayString(),
+      challenge_id: isFreeplay ? undefined : today,
+      referred,
     } as never);
     trackOnce(`stage_start_${isFreeplay ? 'p' + freeplayRoundNum : getTodayString()}_${roundIndex + 1}`, 'game_stage_started', {
       game_mode: isFreeplay ? 'practice' : 'daily',
-      challenge_id: isFreeplay ? undefined : getTodayString(),
+      challenge_id: isFreeplay ? undefined : today,
       stage_number: isFreeplay ? freeplayRoundNum + 1 : roundIndex + 1,
     });
     trackVirtualPageview('/play', 'Chromatic Daily — Play');
@@ -413,7 +437,7 @@ const Index = () => {
     } else {
       startObservation();
     }
-  }, [alreadyFinished, isFreeplay, startObservation, startCountdown, roundIndex, dayNum, difficultyName, mode]);
+  }, [alreadyFinished, isFreeplay, startObservation, startCountdown, roundIndex, dayNum, difficultyName, mode, totalAttemptsUsed, freeplayRoundNum]);
 
   // --- Free Play callbacks ---
 
@@ -456,13 +480,31 @@ const Index = () => {
     setVerifying(false);
     setActiveSlot(null);
     setPhase('idle');
+    const practiceDifficulty = puzzle.colorCount <= 3 ? 'easy' : puzzle.colorCount <= 5 ? 'medium' : 'hard';
+    const referred = isReferredByShare();
     track('practice_started', {
-      difficulty: puzzle.colorCount <= 3 ? 'easy' : puzzle.colorCount <= 5 ? 'medium' : 'hard',
+      difficulty: practiceDifficulty,
       color_count: puzzle.colorCount,
     });
+    track('practice_mode_started', {
+      game_mode: 'practice',
+      difficulty: practiceDifficulty,
+      color_count: puzzle.colorCount,
+      is_after_daily: alreadyFinished,
+      referred,
+    });
+    if (alreadyFinished && !isRestartingPracticeRef.current) {
+      track('game_replayed', {
+        game_mode: 'practice',
+        replay_trigger: 'post_daily_practice',
+        challenge_id: getTodayString(),
+        referred,
+      });
+    }
+    isRestartingPracticeRef.current = false;
     trackVirtualPageview('/practice', 'Chromatic Daily — Practice');
     startCountdown(() => startFreePlayObservation(puzzle));
-  }, [startCountdown, startFreePlayObservation]);
+  }, [startCountdown, startFreePlayObservation, alreadyFinished]);
 
   const backToDaily = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current);
@@ -813,6 +855,25 @@ const Index = () => {
     setSolution(sol);
     setActiveColors(ac);
 
+    const today = getTodayString();
+    track('game_started', {
+      puzzle_id: today,
+      round_number: nextRoundIdx + 1,
+      attempt_number: nextRoundIdx + 1,
+      is_first_attempt: false,
+      day_number: dayNum,
+      difficulty: difficultyName,
+      mode,
+      game_mode: 'daily',
+      challenge_id: today,
+      referred: isReferredByShare(),
+    } as never);
+    trackOnce(`stage_start_${today}_${nextRoundIdx + 1}`, 'game_stage_started', {
+      game_mode: 'daily',
+      challenge_id: today,
+      stage_number: nextRoundIdx + 1,
+    });
+
     startObservation();
   };
 
@@ -827,6 +888,13 @@ const Index = () => {
       color_count: puzzle.colorCount,
       round_number: freeplayRoundNum + 1,
     });
+    track('game_replayed', {
+      game_mode: 'practice',
+      replay_trigger: 'practice_next_round',
+      round_number: nextRound,
+      color_count: puzzle.colorCount,
+      referred: isReferredByShare(),
+    });
     setSolution(puzzle.solution);
     setActiveColors(puzzle.activeColors);
     setPlayerGrid(Array(GRID_SIZE).fill(null));
@@ -839,6 +907,13 @@ const Index = () => {
 
   const freeplayRetry = useCallback(() => {
     setShowResult(false);
+    track('game_replayed', {
+      game_mode: 'practice',
+      replay_trigger: 'practice_retry',
+      round_number: freeplayRoundNum,
+      color_count: activeColors.length,
+      referred: isReferredByShare(),
+    });
     setPlayerGrid(Array(GRID_SIZE).fill(null));
     setResult(null);
     setSelectedColor(null);
@@ -864,7 +939,7 @@ const Index = () => {
         }
       }, 30);
     }, 50);
-  }, [activeColors.length]);
+  }, [activeColors.length, freeplayRoundNum]);
 
   const buildShareMetrics = () => {
     const data = getTodayData();
@@ -934,14 +1009,16 @@ const Index = () => {
   const share = async () => {
     const data = getTodayData();
     const rounds = data?.rounds ?? savedRounds;
-    const text = generateShareText(rounds, starsEarned, totalFocusSeconds, buildShareMetrics());
+    const text = generateShareText(rounds, starsEarned, totalFocusSeconds, buildShareMetrics(), 'clipboard');
     console.log('[Chromatic] Share text preview:\n' + text);
     track('share_clicked', { game_mode: 'daily', challenge_id: getTodayString(), share_method: 'clipboard' });
     track('results_shared', {
       channel: 'clipboard',
+      share_method: 'clipboard',
       puzzle_id: getTodayString(),
       stars_earned: starsEarned,
       rounds_solved: rounds.filter((r) => r.solved).length,
+      referred: isReferredByShare(),
     });
     try {
       await navigator.clipboard.writeText(text);
@@ -955,14 +1032,16 @@ const Index = () => {
   const shareWhatsApp = () => {
     const data = getTodayData();
     const rounds = data?.rounds ?? savedRounds;
-    const text = generateShareText(rounds, starsEarned, totalFocusSeconds, buildShareMetrics());
+    const text = generateShareText(rounds, starsEarned, totalFocusSeconds, buildShareMetrics(), 'whatsapp');
     console.log('[Chromatic] WhatsApp share text preview:\n' + text);
     track('share_clicked', { game_mode: 'daily', challenge_id: getTodayString(), share_method: 'whatsapp' });
     track('results_shared', {
       channel: 'whatsapp',
+      share_method: 'whatsapp',
       puzzle_id: getTodayString(),
       stars_earned: starsEarned,
       rounds_solved: rounds.filter((r) => r.solved).length,
+      referred: isReferredByShare(),
     });
     const encoded = encodeURIComponent(text);
     const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
@@ -995,15 +1074,19 @@ const Index = () => {
 
   useEffect(() => {
    if (showDailySummary) {
-      trackOncePersistent(`daily_done_${getTodayString()}`, 'daily_challenge_completed', {
+      const today = getTodayString();
+      const referred = isReferredByShare();
+      trackOncePersistent(`daily_done_${today}`, 'daily_challenge_completed', {
         game_mode: 'daily',
-        challenge_id: getTodayString(),
+        challenge_id: today,
         stages_completed: solvedRounds,
         completion_time_ms: Math.round(totalFocusSeconds * 1000),
         speed_star_earned: starsEarned > 0,
       });
-      trackOnce(`game_completed_${getTodayString()}`, 'game_completed', {
-        puzzle_id: getTodayString(),
+      trackOncePersistent(`game_completed_${today}`, 'game_completed', {
+        game_mode: 'daily',
+        challenge_id: today,
+        puzzle_id: today,
         total_time_seconds: totalFocusSeconds,
         current_streak: streaks.current,
         max_streak: streaks.max,
@@ -1013,6 +1096,7 @@ const Index = () => {
         stars_earned: starsEarned,
         rounds_solved: solvedRounds,
         attempts_used: savedRounds.length,
+        referred,
       });
       hasStartedPlaying.current = false;
     }
@@ -1103,18 +1187,27 @@ const Index = () => {
       track('share_clicked', { game_mode: 'practice', share_method: 'practice_card' });
       track('results_shared', {
         channel: 'practice_card',
+        share_method: 'practice_card',
         rounds_played: sessionStats.roundsPlayed,
         longest_streak: sessionStats.longestStreak,
+        referred: isReferredByShare(),
       });
   }, [sessionStats]);
 
   const restartSession = useCallback(() => {
     trackEngagement('practice_restart_clicked');
+    isRestartingPracticeRef.current = true;
+    track('game_replayed', {
+      game_mode: 'practice',
+      replay_trigger: 'practice_restart',
+      rounds_played: sessionStats.roundsPlayed,
+      referred: isReferredByShare(),
+    });
     setSessionStats(initialStats);
     pendingMilestone.current = false;
     setShowSessionReport(false);
     startFreePlay();
-  }, [startFreePlay]);
+  }, [startFreePlay, sessionStats.roundsPlayed]);
 
   return (
     <div
