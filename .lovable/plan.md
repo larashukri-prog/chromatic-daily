@@ -22,10 +22,18 @@
 4. **Test**: small vitest for share-link building and referral detection.
 5. Update `ANALYTICS.md`.
 
+## Measurement labels
+- Anonymous users: PostHog's stored ID per browser. One person on two devices counts as two, so it's labeled "anonymous users", never "people".
+- Devices: add a `device_type` property (mobile, tablet, desktop).
+- Daily sessions: `game_session_started`, at most once per day per browser, labeled "daily sessions (per browser)".
+- Game attempts: every `game_started`, with `attempt_number`.
+The dashboard guide uses these exact labels.
+
 ## Safety rules (from your second note)
 - No changes to scoring, difficulty, daily results, saved history, summary screen or practice mode.
 - Analytics calls only get added next to existing ones; each stays wrapped so a failure can never stop a game, summary or share.
 - No saved player data is reset, migrated or deleted.
+- The link preview card when shared to WhatsApp stays the same: page title, description and image tags are left alone, and the tagged link points to the same page. I'll confirm the tagged link returns the same preview tags.
 - Regression check before finishing: same score for a played game, summary shows the same results, saved history unchanged, WhatsApp/clipboard text identical apart from the link tag, link opens the game, events fire, checked at phone and desktop sizes.
 
 ## Done by you in PostHog (step-by-step guide included)
@@ -35,4 +43,5 @@ Dashboards, funnels and retention live in PostHog and need a personal API key th
 - Growth dashboard tiles: unique visitors, unique players, daily active players, starts, completions, completion rate, retention, shares, referred visitors (`shared_link_opened`, new), referred players (`game_started` where `referred_by_share = true`).
 
 ## Verification
+I'll report the regression results to you and won't publish; publishing stays your call.
 Run tests, then play once in the browser and confirm the events fire locally. Live arrival in PostHog needs a check on the published site after publishing.
