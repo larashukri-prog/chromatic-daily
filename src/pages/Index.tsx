@@ -1639,7 +1639,7 @@ const Index = () => {
                 </div>
                 <div>
                   <p className="font-medium text-foreground mb-1">⏱️ Peak Performance</p>
-                  <p>Your mental "heavy lifting." Tracks the highest number of tiles decoded in a stage.</p>
+                  <p>Your fastest stage time, measuring how many seconds it took to fill in all the colors.</p>
                 </div>
                 <div>
                   <p className="font-medium text-foreground mb-1"></p>
