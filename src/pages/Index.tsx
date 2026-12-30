@@ -1601,7 +1601,7 @@ const Index = () => {
             <DialogDescription className="sr-only">Instructions for Hue Day</DialogDescription>
           </DialogHeader>
           <ScrollArea className="max-h-[60vh] pr-4">
-          <div className="space-y-4 text-sm text-muted-foreground leading-relaxed">
+          <div className="space-y-4 pt-4 text-sm text-muted-foreground leading-relaxed">
             <div className="space-y-3">
               <div className="flex items-start gap-3">
                 <div className="flex-shrink-0 w-7 h-7 rounded-full bg-primary/5 flex items-center justify-center mt-0.5">
