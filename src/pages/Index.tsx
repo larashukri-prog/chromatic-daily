@@ -1627,7 +1627,7 @@ const Index = () => {
               <div className="space-y-3">
                 <div>
                   <p className="font-medium text-foreground mb-1">⭐️ Speed Star (Reflexes)</p>
-                  <p>Awarded for "Snapshot" memory. If you memorize the pattern and hit 'Ready' in record time, you earn a star. It proves you can capture a complex visual field in a single blink.</p>
+                  <p>Earned for quick pattern recognition. Memorize the visual pattern and hit Ready as quickly as you can. A star rewards your ability to take in and recall a visual sequence swiftly.</p>
                 </div>
                 <div>
                   <p className="font-medium text-foreground mb-1"></p>
@@ -1639,7 +1639,7 @@ const Index = () => {
                 </div>
                 <div>
                   <p className="font-medium text-foreground mb-1">⏱️ Peak Performance</p>
-                  <p>Your fastest stage time, measuring how many seconds it took to fill in all the colors.</p>
+                  <p>Your fastest stage completion time. Tracks how many seconds it takes you to fill in all the colors. Challenge yourself to beat your personal best!</p>
                 </div>
                 <div>
                   <p className="font-medium text-foreground mb-1"></p>
