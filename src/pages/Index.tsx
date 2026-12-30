@@ -1630,20 +1630,20 @@ const Index = () => {
                   <p>Awarded for "Snapshot" memory. If you memorize the pattern and hit 'Ready' in record time, you earn a star. It proves you can capture a complex visual field in a single blink.</p>
                 </div>
                 <div>
-                  <p className="font-medium text-foreground mb-1">🎯 Consistency</p>
-                  <p>Your reliability under pressure. The percentage of rounds successfully completed. Aim for 100% to reach the Mastered State.</p>
+                  <p className="font-medium text-foreground mb-1"></p>
+                  <p></p>
                 </div>
                 <div>
-                  <p className="font-medium text-foreground mb-1">⚡ Reflex Average</p>
-                  <p>Your true "Flow State" speed. This calculates the average of your 3 fastest correct rounds to measure your sustainable pace.</p>
+                  <p className="font-medium text-foreground mb-1"></p>
+                  <p></p>
                 </div>
                 <div>
                   <p className="font-medium text-foreground mb-1">👑 Peak Complexity</p>
-                  <p>Your mental "heavy lifting." Tracks the highest number of tiles decoded in a stage — peaks at 7 on Stage 3's full radial board.</p>
+                  <p>Your mental "heavy lifting." Tracks the highest number of tiles decoded in a stage.</p>
                 </div>
                 <div>
-                  <p className="font-medium text-foreground mb-1">🧩 Decoded Tiles</p>
-                  <p>Your total mental volume. A cumulative count of every correct tile placed, tracking your sustained endurance and "Brain Mileage."</p>
+                  <p className="font-medium text-foreground mb-1"></p>
+                  <p></p>
                 </div>
               </div>
             </div>
