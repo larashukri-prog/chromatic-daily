@@ -64,5 +64,9 @@ describe('analytics', () => {
     expect(whatsappLines[whatsappLines.length - 1]).toBe(
       'Play Chromatic: https://chromatic-daily.lovable.app/?ref=share&utm_source=whatsapp',
     );
+    expect(whatsapp).not.toContain('Visual Style');
+    expect(whatsapp).not.toContain('🎨');
+    expect(whatsapp).toContain('⭐️ Speed Stars: 1');
+    expect(whatsapp).toContain('⏱️ Peak: 3 in 3.2s');
   });
 });

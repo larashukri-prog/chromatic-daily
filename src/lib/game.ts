@@ -625,9 +625,6 @@ export function generateShareText(
     lines.push('');
   }
 
-  if (metrics?.visualStyles) {
-    lines.push(`🎨 Visual Style: ${metrics.visualStyles}`);
-  }
   lines.push(`⭐️ Speed Stars: ${starsEarned}`);
 
   if (metrics) {
