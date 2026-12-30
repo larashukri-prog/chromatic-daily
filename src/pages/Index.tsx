@@ -1652,7 +1652,7 @@ const Index = () => {
               <div className="space-y-3">
                 <div>
                   <p className="font-medium text-foreground mb-1">3-Stage Daily</p>
-                  <p>Each day runs a 3-stage progression: Stage 1 (3 elements) → Stage 2 (5 elements) → Stage 3 (7 elements, center included).&nbsp;</p>
+                  <p>Each day runs a 3-stage progression: Stage 1 (3 elements) → Stage 2 (5 elements) → Stage 3 (7 elements, center included). You only level up to the next count after clearing the current one.&nbsp;</p>
                 </div>
                 <div>
                   <p className="font-medium text-foreground mb-1">
