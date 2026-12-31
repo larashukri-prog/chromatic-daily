@@ -184,7 +184,7 @@ export function DailySummary({ rounds, totalAttempts, maxRounds, onShare, onShar
         {onStartFreePlay && (
           <div className="px-6 pb-6 flex justify-center">
             <Button onClick={onStartFreePlay} className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
-              <span className="text-base">✨</span> Start Practice Mode
+              <span className="text-base">✨</span> Keep Playing · Practice Mode
             </Button>
           </div>
         )}
