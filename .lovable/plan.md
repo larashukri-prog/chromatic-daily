@@ -75,3 +75,39 @@ Keep the existing Vite + React Router architecture and deployment configuration.
 ## Separate future SEO correction
 
 The canonical link currently points to `https://chromatic-daily.lovable.app/`, despite the primary custom domain being `https://chromaticdaily.com`. Flag this for a separate future SEO correction. Leave the canonical link, `og:url`, structured-data URLs, and redirects unchanged in this task.
+
+
+## Proposed heading wording — approval first
+
+These are proposed words, not approved application changes:
+
+- **H1:** Chromatic Daily – Free Daily Color Memory Game
+- **H2:** How to Play Chromatic Daily
+- **H3:** Memorize the Color Pattern
+- **H3:** Recall and Match the Colors
+- **H3:** Complete 3 Progressive Daily Stages
+- **H2:** Keep Playing in Practice Mode
+
+The H1 is intentionally shorter than the requested SEO title. The SEO title remains exactly **Chromatic Daily – Free Daily Color Memory & Guessing Game**. The requested meta description remains unchanged.
+
+### Placement and visibility constraints
+
+Approve wording separately from placement. Do not replace the visible game title, add visible sections, or change existing modal or summary headings under this approval. The proposed headings are a content outline, not a requirement to insert every heading.
+
+Headings are page content, not head metadata. They cannot deliver a sound behind-the-scenes-only optimization simply by inserting keyword-rich text hidden from visitors. The current game component contains a visually hidden, aria-hidden section with an additional H1 and neuroplasticity/cognitive-benefit wording. Recommend retiring that search-only block rather than replacing it with another hidden keyword block, subject to explicit approval. Keep the existing visible game heading and all game-state-dependent labels unchanged unless separately authorized.
+
+If the owner requires zero visible text changes, prioritize homepage title and meta description delivery; defer this heading outline. Do not serve different heading content only to crawlers. A single clear primary heading is a clarity recommendation, not a claim that multiple H1s automatically incur a search penalty.
+
+### Recommended SEO optimization order
+
+1. Agree how to deliver the already requested homepage title and description in the initial HTML. Retain the smaller-solution investigation and hosting acceptance gates above; do not migrate frameworks automatically or claim browser updates satisfy ordinary initial-HTML requirements.
+2. With separate approval, remove the redundant hidden SEO section and its unsupported cognitive-training claims. Do not alter the visible interface. If the proposed heading wording is later used, place it only in genuine explanatory content available to visitors, with a separately approved presentation.
+3. Review the existing WebApplication structured description for factual consistency: describe a free daily color memory game, 3 progressive stages, and Practice Mode rather than unsupported neuroplasticity benefits. Any structured-data copy edit needs separate approval; preserve its URL and all social-preview metadata in this task.
+
+The canonical link still points to https://chromatic-daily.lovable.app/. Correcting it remains a separate future task; no canonical, domain, redirect, or shared-results URL changes are authorized here.
+
+### Strict preservation and acceptance checks
+
+No changes to daily seed generation, pattern generation, scoring, recall, timers, stage progression, stored results, storage keys, sharing text or images, referral handling, PostHog, virtual navigation, Practice Mode, confetti, layout, colors, or styles. No application edits or publishing before agreement.
+
+For any later approved implementation, verify homepage-only metadata delivery and unchanged metadata on other paths, compare protected files and all other head tags against baseline, run relevant existing tests, and exercise daily gameplay, saved-results reload, Practice Mode, sharing, and flawless-only confetti. Do not execute the game at build time to generate SEO content or introduce a second game initialization. Google indexing or ranking improvements cannot be guaranteed; Search Console verification would be a separate check after publication.
