@@ -16,16 +16,46 @@ Make the exact title and description available in the initial HTML of `/`, inclu
 - `src/main.tsx` initializes PostHog and referral tracking. Game state uses browser storage, and game transitions use virtual history updates.
 - The existing canonical link and `og:url` point to `https://chromatic-daily.lovable.app/`. Preserve these exact values; this request does not authorize correcting them.
 
+## Alternatives and trade-offs
+
+### A. Targeted build-time HTML generation (preferred candidate, conditional)
+
+Keep Vite, React Router, the existing game bundle, and the existing hosting configuration. A small post-build step could retain the original built HTML for each known game route and put the new title and description in the homepage `dist/index.html` only. All documents would load the same SPA scripts and styles; this would generate HTML shells, not render the stateful game during the build.
+
+Candidate outputs: `dist/index.html`, `dist/play/index.html`, `dist/summary/index.html`, `dist/practice/index.html`, and `dist/practice/results/index.html`. Preserve all other HTML tags and asset references. Cap generation at these five documents; do not generate pages from data or query strings.
+
+**Benefits:** no framework migration, no new rendering architecture, no gameplay prerendering, and a narrowly scoped HTML transformation.
+
+**Limitations:** official hosting documentation confirms real-file lookup and SPA fallback, but does not establish that extensionless `/play` requests resolve to `play/index.html` before fallback. Local Vite success would not prove published-host compatibility. Unknown paths would still fall back to the changed homepage HTML; thus this candidate cannot guarantee unchanged initial metadata for every unknown route. Trailing-slash handling and any resulting redirects must also be checked. Do not claim this approach meets all requirements until the hosting behavior is verified.
+
+**Acceptance gate:** use this candidate only if an agreed non-production hosting test verifies exact-path delivery without redirects, unchanged metadata on every existing game route, and acceptable unknown-path handling. No test deployment or application edit is authorized by this document revision. If there is no safe way to verify this on the existing host without publishing, report that limitation instead of changing hosting or publishing automatically.
+
+### B. Homepage browser metadata with Lovable crawler prerendering
+
+Keep the shared source HTML unchanged and set the exact title and description only while `/` is active. Restore prior metadata on game paths and handle the existing virtual history transitions without changing their behavior.
+
+Lovable's SEO documentation says older Vite pages are prerendered on request for verified crawlers, while ordinary visitors receive the SPA. This may expose the updated homepage metadata to supported crawlers without a framework upgrade.
+
+**Trade-off:** this is the smallest code change, but it does not put the new tags into the ordinary initial HTML response. Supported-crawler output, timing, and refresh behavior must be checked; it is not a guaranteed replacement for the user's strict initial-HTML requirement. Adopt it only if the user explicitly accepts that narrower guarantee.
+
+### C. Framework migration (deferred, not approved for implementation)
+
+Server-rendered route metadata remains an alternative if neither smaller approach can satisfy the agreed requirements. It is broader work affecting framework files, dependencies, and routing integration. Do not start a migration or introduce a new rendering architecture under this plan without separate agreement.
+
+Sources: [Lovable hosting](https://docs.lovable.dev/features/hosting), [SEO and crawler prerendering](https://docs.lovable.dev/features/seo-aeo).
+
 ## Implementation order
 
-1. **Upgrade eligibility and baseline checks.** In implementation mode, use the supported app-upgrade approval gate and confirm eligibility and a clean baseline build before modifying the app. Stop and report if either required check fails.
-2. **Upgrade to server-rendered pages.** Follow the supported TanStack Start migration workflow. Preserve all existing paths, providers, game presentation, icons, fonts, design tokens, and error recovery. Keep the game's browser-dependent rendering safe without changing saved data, gameplay rules, or scoring.
-3. **Preserve existing metadata.** Transfer existing head tags and structured data without changing their values. Retain existing default title and description on non-homepage paths, with the existing not-found behavior preserved. Do not alter social titles/descriptions, social images, verification tags, canonical links, sitemap, robots rules, domains, or redirects.
-4. **Apply the exact homepage copy.** Define the replacement title and meta description only in the `/` page's server-rendered head metadata. Do not place the replacement copy in the shared root defaults. Ensure a single effective title and description with properly escaped ampersands in HTML.
-5. **Preserve game transitions and analytics.** Carry over PostHog and referral initialization once in the browser, preserving the typed tracking path and automatic pageviews. Keep virtual game transitions, referral parameters, sharing, daily history, Practice Mode, timers, and confetti behavior intact. Ensure returning to `/` does not replace the requested homepage title with the old short title.
-6. **Verify before completion.** Run the upgrade's build, type, initial-HTML, and browser checks, plus existing analytics and confetti tests. Report results and any limitations. Do not publish automatically.
+1. **Agree on the targeted approach first.** Present the alternatives and limitations above. No application files, deployment settings, or live content change until the approach and its acceptance criteria are agreed. Do not initiate the migration approval gate.
+2. **Verify hosting compatibility before adopting build-time output.** For candidate A, establish whether the existing host supports the proposed extensionless route-to-file mapping, unchanged URLs, referral query strings, and existing fallback behavior. A local build is insufficient evidence. If these conditions cannot be verified, stop this candidate and report the gap rather than substituting a framework migration.
+3. **Preserve existing metadata.** Keep the original title and description on all other game routes, and preserve the existing not-found behavior. Do not alter social titles/descriptions, social images, structured data, verification tags, canonical links, sitemap, robots rules, domains, or redirects.
+4. **Apply the exact homepage copy only after agreement.** With candidate A, transform only the homepage build output's title and description, retaining original metadata in the game-route HTML shells. With candidate B, update only homepage browser metadata and report the narrower crawler guarantee. Ensure a single effective title and description with properly escaped ampersands in HTML. Do not add the replacement copy as shared defaults.
+5. **Preserve game transitions and analytics.** Keep PostHog and referral initialization unchanged, preserving the typed tracking path and automatic pageviews. Keep virtual game transitions, referral parameters, sharing, daily history, Practice Mode, timers, and confetti behavior intact. Ensure returning to `/` does not replace the requested homepage title with the old short title.
+6. **Verify before completion.** Run the agreed approach's build, type, initial-HTML, and browser checks, plus existing analytics and confetti tests. Treat any unmet initial-HTML requirement as an open limitation, not a pass. Report results and any limitations. Do not publish automatically.
 
 ## Verification checklist
+
+For candidate A, all initial-HTML checks are mandatory. Candidate B cannot pass the ordinary initial-HTML checks; report this explicitly and separately verify supported-crawler responses.
 
 - Fetch `/` without executing JavaScript: the HTML contains exactly the requested title and description once each.
 - Fetch `/` with referral query parameters: the same homepage metadata is present.
@@ -40,4 +70,8 @@ Make the exact title and description available in the initial HTML of `/`, inclu
 
 ## Technical scope
 
-This is a framework upgrade followed by a homepage-only metadata change, not a two-line HTML edit. It necessarily changes entry points, route definitions, framework configuration, dependencies, and compatibility code. Use the migration's supported templates and checks, port styling faithfully, and preserve or restore the existing test suite. Change game files only where required for browser safety or compatible navigation; no unrelated feature work or refactoring. No database, authentication, or new game functionality is needed.
+Keep the existing Vite + React Router architecture and deployment configuration. Candidate A would add only a bounded build-time HTML transformation and its focused tests; candidate B would add only path-aware metadata handling and its focused tests. Neither should alter the game bundle's business rules, storage keys, scoring, styling, PostHog setup, referral tracking, or virtual navigation. Any minimal metadata integration needed on virtual return to `/` must preserve navigation behavior. No database, authentication, framework migration, or unrelated refactoring is authorized.
+
+## Separate future SEO correction
+
+The canonical link currently points to `https://chromatic-daily.lovable.app/`, despite the primary custom domain being `https://chromaticdaily.com`. Flag this for a separate future SEO correction. Leave the canonical link, `og:url`, structured-data URLs, and redirects unchanged in this task.
