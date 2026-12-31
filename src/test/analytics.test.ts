@@ -15,9 +15,9 @@ describe('analytics', () => {
   });
 
   it('builds share URLs with referral parameters per share method', () => {
-    expect(buildShareUrl('whatsapp')).toBe('https://chromatic-daily.lovable.app/?ref=share&utm_source=whatsapp');
-    expect(buildShareUrl('clipboard')).toBe('https://chromatic-daily.lovable.app/?ref=share&utm_source=clipboard');
-    expect(buildShareUrl('practice_card')).toBe('https://chromatic-daily.lovable.app/?ref=share&utm_source=practice_card');
+    expect(buildShareUrl('whatsapp')).toBe('https://chromaticdaily.com/?ref=share&utm_source=whatsapp');
+    expect(buildShareUrl('clipboard')).toBe('https://chromaticdaily.com/?ref=share&utm_source=clipboard');
+    expect(buildShareUrl('practice_card')).toBe('https://chromaticdaily.com/?ref=share&utm_source=practice_card');
   });
 
   it('parses share referral query strings and ignores direct traffic', () => {
@@ -60,9 +60,9 @@ describe('analytics', () => {
 
     expect(whatsappLines.length).toBe(baselineLines.length);
     expect(whatsappLines.slice(0, -1)).toEqual(baselineLines.slice(0, -1));
-    expect(baselineLines[baselineLines.length - 1]).toBe('Play Chromatic: https://chromatic-daily.lovable.app');
+    expect(baselineLines[baselineLines.length - 1]).toBe('Play Chromatic: https://chromaticdaily.com');
     expect(whatsappLines[whatsappLines.length - 1]).toBe(
-      'Play Chromatic: https://chromatic-daily.lovable.app/?ref=share&utm_source=whatsapp',
+      'Play Chromatic: https://chromaticdaily.com/?ref=share&utm_source=whatsapp',
     );
     expect(whatsapp).not.toContain('Visual Style');
     expect(whatsapp).not.toContain('🎨');

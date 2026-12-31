@@ -6,7 +6,7 @@ type Props = Record<string, Primitive | undefined>;
 export type GameMode = 'daily' | 'practice';
 export type ShareMethod = 'clipboard' | 'whatsapp' | 'practice_card';
 
-export const SHARE_BASE_URL = 'https://chromatic-daily.lovable.app';
+export const SHARE_BASE_URL = 'https://chromaticdaily.com';
 const REFERRAL_STORAGE_KEY = 'cd_referred_by_share';
 const VISITED_STORAGE_KEY = 'cd_visited_before';
 

@@ -289,7 +289,7 @@ function buildShareCardNode(data: {
     </div>
     <div style="text-align:center;padding-top:14px;border-top:1px solid #e5e7eb;white-space:nowrap;">
       <span style="font-family:${SERIF};font-weight:700;font-size:14px;color:#111;">ChromaticDaily</span>
-      <span style="font-size:11px;color:#6b7280;margin-left:8px;">· chromatic-daily.lovable.app</span>
+      <span style="font-size:11px;color:#6b7280;margin-left:8px;">· chromaticdaily.com</span>
     </div>
   `;
   return root;

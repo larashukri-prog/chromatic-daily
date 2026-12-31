@@ -632,7 +632,7 @@ export function generateShareText(
     lines.push(`⏱️ Peak: ${peak}`);
   }
 
-  const shareUrl = shareMethod ? buildShareUrl(shareMethod) : 'https://chromatic-daily.lovable.app';
+  const shareUrl = shareMethod ? buildShareUrl(shareMethod) : 'https://chromaticdaily.com';
   lines.push('');
   lines.push(`Play Chromatic: ${shareUrl}`);
   return lines.join('\n');
