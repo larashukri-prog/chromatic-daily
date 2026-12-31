@@ -10,6 +10,7 @@ import { OnboardingOverlay, useOnboarding } from '@/components/OnboardingOverlay
 import { GameGrid } from '@/components/GameGrid';
 import { SessionReport, type SessionStats } from '@/components/SessionReport';
 import confetti from 'canvas-confetti';
+import { fireDailyConfetti, shouldCelebratePerfectDaily } from '@/lib/dailyConfetti';
 
 import { MixedTile } from '@/components/MixedTile';
 import { radialSlotStyle } from '@/components/RadialLayout';
@@ -127,7 +128,10 @@ const Index = () => {
   const recallStartTime = useRef<number>(0);
   const milestoneAudio = useRef<HTMLAudioElement | null>(null);
   const pendingMilestone = useRef(false);
-  const mtaCelebrationKey = useRef<string | null>(null);
+  const dailyCelebrationKey = useRef<string | null>(null);
+  const dailyConfettiCleanup = useRef<(() => void) | null>(null);
+
+  useEffect(() => () => dailyConfettiCleanup.current?.(), []);
 
   useEffect(() => {
     try {
@@ -802,16 +806,6 @@ const Index = () => {
       const msg = getStageResultMessage(currentStageKey, correct, nextStageArg);
       setResultMessage(msg);
 
-      // Fire confetti when the daily is won on the final attempt.
-      const isDailyDone = nextStageKey === null;
-      if (correct && isDailyDone) {
-        const key = `final:win`;
-        if (mtaCelebrationKey.current !== key) {
-          mtaCelebrationKey.current = key;
-          triggerMilestone();
-        }
-      }
-
       // Daily ends when: stage is terminal, OR we've used all 3 attempts (adaptive paths).
       const done = nextStageKey === null || newTotalUsed >= MAX_ROUNDS;
       if (done || savedData.finished) {
@@ -821,6 +815,14 @@ const Index = () => {
       if (!correct) {
         setTimeout(() => setShowResult(true), 800);
       } else {
+        if (shouldCelebratePerfectDaily(mode, currentStageKey, correct, newTotalUsed, savedData.rounds)) {
+          const key = getTodayString();
+          if (dailyCelebrationKey.current !== key) {
+            dailyCelebrationKey.current = key;
+            dailyConfettiCleanup.current?.();
+            dailyConfettiCleanup.current = fireDailyConfetti();
+          }
+        }
         setShowResult(true);
       }
     }, 1500);
