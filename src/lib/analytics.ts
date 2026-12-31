@@ -69,8 +69,8 @@ export interface AnalyticsEvents {
 }
 
 /** Appends referral tracking params to the canonical destination URL without changing share copy. */
-export function buildShareUrl(method: ShareMethod): string {
-  return `${SHARE_BASE_URL}/?ref=share&utm_source=${encodeURIComponent(method)}`;
+export function buildShareUrl(_method: ShareMethod): string {
+  return `${SHARE_BASE_URL}/?ref=share`;
 }
 
 /** Parses share referral query params from a URL search string. */
