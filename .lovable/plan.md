@@ -111,3 +111,27 @@ The canonical link still points to https://chromatic-daily.lovable.app/. Correct
 No changes to daily seed generation, pattern generation, scoring, recall, timers, stage progression, stored results, storage keys, sharing text or images, referral handling, PostHog, virtual navigation, Practice Mode, confetti, layout, colors, or styles. No application edits or publishing before agreement.
 
 For any later approved implementation, verify homepage-only metadata delivery and unchanged metadata on other paths, compare protected files and all other head tags against baseline, run relevant existing tests, and exercise daily gameplay, saved-results reload, Practice Mode, sharing, and flawless-only confetti. Do not execute the game at build time to generate SEO content or introduce a second game initialization. Google indexing or ranking improvements cannot be guaranteed; Search Console verification would be a separate check after publication.
+
+
+## Option A confirmation gate — latest request
+
+Option A is the only candidate authorized for further consideration. Candidates B and C are not approved substitutes. Heading changes, hidden-section removal, and structured-data edits remain deferred and are not part of Option A implementation.
+
+### Current verification status
+
+1. **Existing hosting, direct navigation, and refresh on five routes: NOT CONFIRMED.** Lovable confirms real-file lookup followed by SPA fallback, but does not document whether exact extensionless paths resolve to nested index.html files without a redirect. This is a blocking uncertainty, not a passed check.
+2. **Homepage initial HTML with one title and description: feasible by generation, NOT TESTED.** Transform the original built homepage HTML in place, replacing exactly one existing title and one description. Do not append duplicate tags. Preserve social metadata exactly; it will retain its old wording by request, even though it differs from the new SEO title and description.
+3. **Other four routes retain metadata and behavior: generation design only, NOT VERIFIED ON HOSTING.** Copy the original built HTML unchanged to their route documents before transforming the homepage. These files must actually be served at the exact requested routes; otherwise SPA fallback would supply the new homepage metadata.
+4. **Automatic execution on every production deployment: NOT CONFIRMED.** package.json currently has build = vite build and no post-build generation. Documentation does not establish Lovable's precise build invocation. Prefer a narrowly scoped Vite build-only output hook if pipeline compatibility can be verified; a package-manager postbuild script alone is insufficient evidence. No hook or script has been added.
+5. **Scripts, PostHog, referrals, storage, and virtual navigation: proposed unchanged, NOT REGRESSION-TESTED.** src/main.tsx initializes PostHog and referral tracking before rendering. Leave it and the game code untouched. Existing virtual navigation also updates document.title, including setting Chromatic Daily on return to /. Preserve that behavior; Option A guarantees only the initial document metadata, not persistence of the new title after virtual navigation.
+6. **Original Vite output and asset references: preservation design only, NOT BUILD-VERIFIED.** Read the original built index.html once; copy it byte-for-byte to the four route outputs; replace only title and description in the homepage output. Preserve the generated assets directory, root mount, script tags, stylesheet links, public files, and all other head tags. Verify every script, stylesheet, icon, and other local resource resolves from all five documents. If relative asset URLs would break, stop and report rather than silently changing deployment configuration.
+
+### Implementation and reporting once gates are satisfied
+
+- First establish a safe existing-host test for exact-path file delivery and the actual production build invocation. Do not publish the production app automatically. Local Vite preview alone cannot prove hosting compatibility.
+- Only after those blocking checks pass, implement Option A with the smallest build-only change and focused output tests. Do not change source index.html metadata globally, gameplay code, canonical URLs, redirects, or framework.
+- Run a production build in implementation mode, then verify the generated initial HTML, assets, and direct navigation/refresh for /, /play, /summary, /practice, and /practice/results. Report local checks separately from hosted checks.
+- Compare the four route documents against the original Vite HTML and compare homepage metadata excluding only title and description. Check single tags, referral-query requests, saved results, gameplay, sharing, PostHog initialization, virtual navigation, and Practice Mode.
+- Report each route's initial title, description, canonical/social preservation, navigation/refresh result, and asset-loading result. Never label an untested hosted route as passed.
+
+**Decision:** Not all checks have passed. The user's conditional implementation authorization has not been activated. No application edits, production build, deployment, or migration have been performed. In plan mode, record these tasks here; roadmap.md updates and implementation wait for build approval.
