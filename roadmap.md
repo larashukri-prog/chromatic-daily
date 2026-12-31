@@ -1,4 +1,5 @@
 # Current work
-- [x] Isolate flawless daily confetti and preserve all other game behavior.
-- [x] Passed all 23 tests and desktop/phone browser checks for final-card timing, negative paths, cleanup, saved history, reload, reduced motion, resumed daily play, and Practice Mode.
-- [x] Confirmed build OK and prepared changes for saving without publishing.
+- [x] Enlarge daily confetti into a bounded three-second festive shower without changing the trigger or game.
+- [x] All 25 tests pass and the latest build result is clean.
+- [x] Desktop/phone three-second timing, all mistake paths, reload, saved results, reduced motion, and Practice Mode checks passed.
+- [x] Finished verification and prepared changes for saving without publishing.

@@ -45,10 +45,16 @@ describe('isolated animation', () => {
     const burst = Object.assign(vi.fn(() => null), { reset: vi.fn() });
     vi.mocked(confetti.create).mockReturnValue(burst);
     const cleanup = fireDailyConfetti();
-    expect(burst).toHaveBeenCalledTimes(1);
+    expect(burst).toHaveBeenCalledTimes(2);
+    expect(burst).toHaveBeenCalledWith(expect.objectContaining({ scalar: 1.5, particleCount: 55, spread: 90 }));
     const canvas = document.querySelector<HTMLCanvasElement>('[data-testid="daily-confetti"]');
     expect(canvas?.style.pointerEvents).toBe('none');
-    vi.advanceTimersByTime(2500);
+    vi.advanceTimersByTime(1200);
+    expect(burst).toHaveBeenCalledTimes(10);
+    expect(burst).toHaveBeenLastCalledWith(expect.objectContaining({ particleCount: 14, angle: 270 }));
+    vi.advanceTimersByTime(1799);
+    expect(document.querySelector('canvas')).not.toBeNull();
+    vi.advanceTimersByTime(1);
     expect(document.querySelector('canvas')).toBeNull();
     expect(burst.reset).toHaveBeenCalled();
     expect(() => cleanup()).not.toThrow();
@@ -60,14 +66,42 @@ describe('isolated animation', () => {
     expect(confetti.create).not.toHaveBeenCalled();
     expect(document.querySelector('canvas')).toBeNull();
   });
-  it('cleans up as soon as the animation finishes', async () => {
+  it('does not end the shower when an opening burst finishes', async () => {
+    vi.useFakeTimers();
     const burst = Object.assign(vi.fn(() => Promise.resolve(null)), { reset: vi.fn() });
     vi.mocked(confetti.create).mockReturnValue(burst);
     fireDailyConfetti();
     expect(document.querySelector('canvas')).not.toBeNull();
     await Promise.resolve();
+    expect(document.querySelector('canvas')).not.toBeNull();
+    vi.advanceTimersByTime(150);
+    expect(burst).toHaveBeenCalledTimes(3);
+    vi.advanceTimersByTime(2850);
     expect(document.querySelector('canvas')).toBeNull();
     expect(burst.reset).toHaveBeenCalled();
+  });
+  it('cancels pending shower batches on early cleanup', () => {
+    vi.useFakeTimers();
+    const burst = Object.assign(vi.fn(() => null), { reset: vi.fn() });
+    vi.mocked(confetti.create).mockReturnValue(burst);
+    const cleanup = fireDailyConfetti();
+    cleanup();
+    vi.advanceTimersByTime(3000);
+    expect(burst).toHaveBeenCalledTimes(2);
+    expect(burst.reset).toHaveBeenCalledTimes(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+  it('stops scheduled emissions if a later batch throws', () => {
+    vi.useFakeTimers();
+    const burst = Object.assign(vi.fn(() => null), { reset: vi.fn() });
+    burst.mockImplementationOnce(() => null).mockImplementationOnce(() => null)
+      .mockImplementationOnce(() => { throw new Error('Animation failed'); });
+    vi.mocked(confetti.create).mockReturnValue(burst);
+    fireDailyConfetti();
+    expect(() => vi.advanceTimersByTime(3000)).not.toThrow();
+    expect(burst).toHaveBeenCalledTimes(3);
+    expect(document.querySelector('canvas')).toBeNull();
+    expect(vi.getTimerCount()).toBe(0);
   });
   it('cannot block the result if canvas creation fails', () => {
     vi.mocked(confetti.create).mockImplementation(() => { throw new Error('Canvas unavailable'); });
