@@ -11,8 +11,8 @@
 ---
 
 ##  Live Application
- **Experience the Live App:** [chromatic-daily.lovable.app](https://chromatic-daily.lovable.app/)
-
+ **Experience the Live App:** [[chromatic-daily.lovable.app](https://chromatic-daily.lovable.app/)
+](https://chromaticdaily.com/)
 ---
 
 ## Project Overview
