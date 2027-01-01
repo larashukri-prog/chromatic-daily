@@ -11,7 +11,7 @@
 ---
 
 ##  Live Application
- **Experience the Live App:**](https://chromaticdaily.com/)
+ **Experience the Live App:** (https://chromaticdaily.com/)
 ---
 
 ## Project Overview
