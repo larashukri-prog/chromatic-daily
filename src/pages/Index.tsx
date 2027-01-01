@@ -84,6 +84,11 @@ const Index = () => {
   const [resultMessage, setResultMessage] = useState('');
   const [savedRounds, setSavedRounds] = useState<RoundData[]>([]);
   const [verifying, setVerifying] = useState(false);
+  // Blocks a second Verify tap while an answer is already being checked.
+  const verifyLock = useRef(false);
+  useEffect(() => {
+    if (!verifying) verifyLock.current = false;
+  }, [verifying]);
   const [activeSlot, setActiveSlot] = useState<number | null>(null);
   const [ddaLevel, setDdaLevel] = useState<DDALevel>('standard');
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -641,7 +646,8 @@ const Index = () => {
   const canVerify = phase === 'recall' && selectedCount === effectiveColorCount;
 
   const verify = () => {
-    if (!canVerify) return;
+    if (!canVerify || verifying || verifyLock.current) return;
+    verifyLock.current = true;
     const res = solution.map((c, i) => {
       if (c === null) return playerGrid[i] === null;
       return playerGrid[i] === c;
@@ -737,7 +743,6 @@ const Index = () => {
     setDailyStats(updateStats);
 
     // Daily mode verification — stage-aware persistence.
-    const newTotalUsed = totalAttemptsUsed + 1;
     const substageForSave: 'main' | '2b' | undefined =
       roundIndex === 1 ? substage : undefined;
     const savedData = saveRoundAttempt(
@@ -750,6 +755,9 @@ const Index = () => {
       substageForSave,
       regenIndex,
     );
+
+    // The attempt count always follows what was actually saved.
+    const newTotalUsed = savedData.rounds.reduce((sum, r) => sum + r.attempts.length, 0);
 
     console.log('[Chromatic] Round verified:', {
       stage: currentStageKey,
@@ -1546,7 +1554,7 @@ const Index = () => {
                     onClick={verify}
                     data-ph-capture-attribute-element-type="cta"
                     data-ph-capture-attribute-action="verify"
-                    disabled={!canVerify}
+                    disabled={!canVerify || verifying}
                     className="rounded-xl flex-1 gap-2 text-white bg-black hover:bg-black/90"
                   >
                     <CheckCircle2 className="w-4 h-4" /> Verify

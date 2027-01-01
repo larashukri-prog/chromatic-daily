@@ -413,6 +413,10 @@ export function getCurrentRoundInfo(): { roundIndex: number; totalAttemptsUsed: 
   return { roundIndex: currentRound, totalAttemptsUsed: totalUsed, finished, rounds: data.rounds };
 }
 
+/** Signature and time of the last saved attempt, to drop accidental double saves. */
+let lastSavedAttempt: { signature: string; at: number } | null = null;
+const DUPLICATE_SAVE_WINDOW_MS = 3000;
+
 export function saveRoundAttempt(
   roundIndex: number,
   isCorrect: boolean,
@@ -426,6 +430,19 @@ export function saveRoundAttempt(
   const today = getTodayString();
   const existing = loadData();
   const isToday = existing?.lastPlayed === today;
+
+  // A double tap on Verify must never use up two attempts: the exact same
+  // answer for the same puzzle saved again moments later is ignored.
+  const signature = JSON.stringify([today, roundIndex, playerGrid, solution, substage ?? null, regenIndex ?? null]);
+  const now = Date.now();
+  if (
+    isToday && existing &&
+    lastSavedAttempt?.signature === signature &&
+    now - lastSavedAttempt.at < DUPLICATE_SAVE_WINDOW_MS
+  ) {
+    return existing;
+  }
+  lastSavedAttempt = { signature, at: now };
 
   let rounds: RoundData[] = isToday ? [...(existing?.rounds ?? [])] : [];
 
