@@ -76,14 +76,18 @@ describe('warm rounded color-note sound', () => {
     oscillators[0].onended();
     expect(oscillators.every((oscillator) => oscillator.disconnect.mock.calls.length === 1)).toBe(true);
   });
-  it('leaves the existing reward chime pitch, gain and decay unchanged', async () => {
+  it('matches the reward to a quiet rounded A3 tone with a soft onset and short fade', async () => {
     const { service, gains, oscillators } = audioMock(); service.setEnabled(true);
     service.playSuccessChime(); await flush();
     expect(oscillators).toHaveLength(1);
-    expect(oscillators[0].frequency.value).toBe(880);
-    expect(gains[0].gain.setValueAtTime).toHaveBeenCalledWith(0.3, 1);
-    expect(gains[0].gain.exponentialRampToValueAtTime).toHaveBeenCalledExactlyOnceWith(0.001, 1.3);
-    expect(oscillators[0].stop).toHaveBeenCalledWith(1.3);
+    expect(oscillators[0].frequency.value).toBe(220);
+    expect(oscillators[0].type).toBe('sine');
+    expect(gains[0].gain.setValueAtTime).toHaveBeenCalledWith(0.0001, 1);
+    expect(gains[0].gain.exponentialRampToValueAtTime).toHaveBeenNthCalledWith(1, 0.09, 1.04);
+    expect(gains[0].gain.exponentialRampToValueAtTime).toHaveBeenNthCalledWith(2, 0.0001, 1.6);
+    expect(oscillators[0].stop).toHaveBeenCalledWith(1.6);
+    oscillators[0].onended();
+    expect(oscillators[0].disconnect).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -104,7 +108,7 @@ describe('sound lifecycle', () => {
     expect(factory).toHaveBeenCalledTimes(1);
     expect(oscillators.slice(0, 9).map((o) => o.frequency.value))
       .toEqual(COLOR_NOTES.map((n) => noteFrequency(n.midi)));
-    expect(oscillators.at(-1).frequency.value).toBe(880);
+    expect(oscillators.at(-1).frequency.value).toBe(220);
   });
   it('persists only the sound key and notifies all subscribers', () => {
     localStorage.setItem('chromatic-daily', 'historical-results');

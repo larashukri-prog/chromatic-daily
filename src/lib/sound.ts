@@ -107,7 +107,7 @@ export class SoundService {
     if (!this.enabled) return;
     const generation = this.generation;
     void this.prepare().then((context) => {
-      if (context && this.enabled && generation === this.generation) this.createVoice(context, 880, true);
+      if (context && this.enabled && generation === this.generation) this.createVoice(context, 220, true);
     }).catch(() => {});
   }
 
@@ -144,7 +144,7 @@ export class SoundService {
     this.voices.add(voice);
     try {
       const now = context.currentTime;
-      const partials = chime ? [[1, 0.3, 0.3]] : [[1, 0.09, 1.2]];
+      const partials = chime ? [[1, 0.09, 0.6]] : [[1, 0.09, 1.2]];
       partials.forEach(([ratio, volume, decay]) => {
         const oscillator = context.createOscillator();
         const gain = context.createGain();
@@ -154,9 +154,9 @@ export class SoundService {
         oscillator.frequency.value = frequency * ratio;
         oscillator.connect(gain);
         gain.connect(context.destination);
-        gain.gain.setValueAtTime(chime ? volume : 0.0001, now);
-        if (!chime) gain.gain.exponentialRampToValueAtTime(volume, now + 0.04);
-        gain.gain.exponentialRampToValueAtTime(chime ? 0.001 : 0.0001, now + decay);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + decay);
         oscillator.start(now);
         oscillator.stop(now + decay + (chime ? 0 : 0.04));
       });
