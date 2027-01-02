@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Info, Share2, Trophy, RotateCcw, CheckCircle2, ArrowLeft, Sparkles, Star, Eye, BarChart3, Volume2, VolumeX } from 'lucide-react';
+import { Info, Share2, Trophy, RotateCcw, CheckCircle2, ArrowLeft, Sparkles, Star, Eye, BarChart3, Volume2, VolumeX, Music2 } from 'lucide-react';
 import { DailySummary } from '@/components/DailySummary';
 import { OnboardingOverlay, useOnboarding } from '@/components/OnboardingOverlay';
 import { GameGrid } from '@/components/GameGrid';
@@ -1320,6 +1320,13 @@ const Index = () => {
               stagedCheck && 'animate-board-pulse',
             )}
           >
+
+            {phase === 'observation' && countdown === null && (
+              <p className="flex items-center gap-1.5 px-6 sm:px-8 pt-4 text-xs text-muted-foreground">
+                <Music2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                Tap any color to hear its sound
+              </p>
+            )}
 
             {/* Grid with animated transitions */}
             <div className="relative">
