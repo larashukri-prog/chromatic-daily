@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Info, Share2, Trophy, RotateCcw, CheckCircle2, ArrowLeft, Sparkles, Star, Eye, BarChart3 } from 'lucide-react';
+import { Info, Share2, Trophy, RotateCcw, CheckCircle2, ArrowLeft, Sparkles, Star, Eye, BarChart3, Volume2, VolumeX } from 'lucide-react';
 import { DailySummary } from '@/components/DailySummary';
 import { OnboardingOverlay, useOnboarding } from '@/components/OnboardingOverlay';
 import { GameGrid } from '@/components/GameGrid';
@@ -26,6 +26,8 @@ import { generateFreePlayPuzzle } from '@/lib/freeplay';
 import { trackVirtualPageview, trackEngagement, track, trackOnce, trackOncePersistent, isReferredByShare } from '@/lib/analytics';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { sound } from '@/lib/sound';
+import { useSound } from '@/hooks/use-sound';
 
 /** Dynamic timer durations in ms based on color count */
 function getObservationDuration(colorCount: number): number {
@@ -40,26 +42,8 @@ function getObservationDuration(colorCount: number): number {
 
 type GameMode = 'daily' | 'freeplay';
 
-/** Play a short success chime using Web Audio API */
-function playSuccessChime() {
-  try {
-    const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.frequency.value = 880; // A5
-    osc.type = 'sine';
-    gain.gain.setValueAtTime(0.3, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.3);
-  } catch (e) {
-    // Audio not available — fail silently
-  }
-}
-
 const Index = () => {
+  const { enabled: soundEnabled, toggle: toggleSound } = useSound();
   const [phase, setPhase] = useState<GamePhase>('idle');
   const [solution, setSolution] = useState<(string | null)[]>(Array(GRID_SIZE).fill(null));
   const [activeColors, setActiveColors] = useState<{ name: string; hex: string }[]>([]);
@@ -131,21 +115,11 @@ const Index = () => {
   const [dailyStats, setDailyStats] = useState<SessionStats>(initialStats);
   const [showSessionReport, setShowSessionReport] = useState(false);
   const recallStartTime = useRef<number>(0);
-  const milestoneAudio = useRef<HTMLAudioElement | null>(null);
   const pendingMilestone = useRef(false);
   const dailyCelebrationKey = useRef<string | null>(null);
   const dailyConfettiCleanup = useRef<(() => void) | null>(null);
 
   useEffect(() => () => dailyConfettiCleanup.current?.(), []);
-
-  useEffect(() => {
-    try {
-      const a = new Audio('https://cdn.pixabay.com/audio/2022/03/15/audio_d1718ab41b.mp3');
-      a.preload = 'auto';
-      a.volume = 0.5;
-      milestoneAudio.current = a;
-    } catch { /* noop */ }
-  }, []);
 
   const triggerMilestone = useCallback(() => {
     try {
@@ -183,12 +157,7 @@ const Index = () => {
         try { canvas.remove(); } catch { /* noop */ }
       }, 4000);
     } catch { /* noop */ }
-    try {
-      if (milestoneAudio.current) {
-        milestoneAudio.current.currentTime = 0;
-        milestoneAudio.current.play().catch(() => {});
-      }
-    } catch { /* noop */ }
+    sound.playCelebration();
   }, []);
 
   const fireMtaCelebration = useCallback(() => {
@@ -373,7 +342,7 @@ const Index = () => {
       setIsSpeedRound(true);
       setShowStarPop(true);
       setTimeout(() => setShowStarPop(false), 400);
-      playSuccessChime();
+      sound.playSuccessChime();
       if (navigator.vibrate) navigator.vibrate(50);
     }
 
@@ -602,6 +571,7 @@ const Index = () => {
     if (selectedColor) {
       // Tap same-color slot → clear it back to neutral
       if (newGrid[index] === selectedColor) {
+        sound.playColor(newGrid[index]);
         newGrid[index] = null;
         setPlayerGrid(newGrid);
         setActiveSlot(null);
@@ -612,6 +582,7 @@ const Index = () => {
       const isOverwrite = newGrid[index] !== null;
       const currentCount = newGrid.filter((c) => c !== null).length;
       if (!isOverwrite && currentCount >= effectiveColorCount) return;
+      sound.playColor(selectedColor);
       newGrid[index] = selectedColor;
       setPlayerGrid(newGrid);
       setActiveSlot(null);
@@ -624,6 +595,7 @@ const Index = () => {
     // No color selected
     if (newGrid[index] !== null) {
       // Tap filled slot → clear it
+      sound.playColor(newGrid[index]);
       newGrid[index] = null;
       setPlayerGrid(newGrid);
       setActiveSlot(null);
@@ -1374,6 +1346,8 @@ const Index = () => {
                     activeSlot={activeSlot}
                     tileFx={tileFx}
                     flipping={flipping}
+                    soundEnabled={soundEnabled}
+                    onObservationColor={(hex) => sound.playColor(hex)}
                     onCircleClick={handleCircleClick}
                   />
                 </motion.div>
@@ -1446,6 +1420,7 @@ const Index = () => {
                       data-ph-capture-attribute-color-name={c.name}
                       data-ph-capture-attribute-color-hex={c.hex}
                       onClick={() => {
+                        sound.playColor(c.hex);
                         if (activeSlot !== null) {
                           const newGrid = [...playerGrid];
                           const isOverwrite = newGrid[activeSlot] !== null;
@@ -1578,9 +1553,17 @@ const Index = () => {
 
 
       {/* Centered info button */}
-      <div className="mt-6 flex w-full items-center justify-center">
+      <div className="relative mt-6 flex w-full max-w-sm items-center justify-center">
         <button aria-label="How to Play" onClick={() => setShowHowTo(true)} className="text-muted-foreground hover:text-foreground transition-colors">
           <Info className="w-5 h-5" />
+        </button>
+        <button
+          aria-label={soundEnabled ? 'Turn sound off' : 'Turn sound on'}
+          aria-pressed={soundEnabled}
+          onClick={toggleSound}
+          className="absolute right-0 flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring transition-colors"
+        >
+          {soundEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
         </button>
       </div>
 

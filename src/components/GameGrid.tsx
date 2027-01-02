@@ -18,10 +18,12 @@ interface GameGridProps {
   tileFx?: TileFxMap;
   /** Face-down 3D flip of the board (fires on "I'm ready"). */
   flipping?: boolean;
+  soundEnabled?: boolean;
+  onObservationColor?: (hex: string) => void;
   onCircleClick: (index: number) => void;
 }
 
-export function GameGrid({ phase, solution, playerGrid, result, selectedColor, verifying, activeSlot, tileFx, flipping, onCircleClick }: GameGridProps) {
+export function GameGrid({ phase, solution, playerGrid, result, selectedColor, verifying, activeSlot, tileFx, flipping, soundEnabled, onObservationColor, onCircleClick }: GameGridProps) {
   const reduceMotion = useReducedMotion();
 
   const getCircleColor = (index: number): string => {
@@ -107,16 +109,22 @@ export function GameGrid({ phase, solution, playerGrid, result, selectedColor, v
 
   return (
     <div
+      data-testid="game-grid"
+      data-phase={phase}
       className="relative w-full aspect-square mx-auto max-w-[280px]"
       style={{ perspective: 800 }}
     >
       {Array.from({ length: GRID_SIZE }).map((_, i) => (
         <div key={i} style={radialSlotStyle(i)}>
           <motion.button
-            onClick={() => onCircleClick(i)}
+            onClick={() => {
+              if (phase === 'observation' && soundEnabled && solution[i]) onObservationColor?.(solution[i]!);
+              else if (phase === 'recall') onCircleClick(i);
+            }}
+            aria-label={phase === 'observation' && soundEnabled && solution[i] ? `Hear color at position ${i + 1}` : `Position ${i + 1}`}
             data-ph-capture-attribute-element-type="grid-tile"
             data-ph-capture-attribute-tile-index={i}
-            disabled={phase !== 'recall'}
+            disabled={phase !== 'recall' && !(phase === 'observation' && soundEnabled && solution[i])}
             animate={getTileAnimation(i)}
             whileHover={phase === 'recall' && !reduceMotion ? { scale: 1.05 } : {}}
             whileTap={phase === 'recall' && !reduceMotion ? { scale: 0.92 } : {}}
