@@ -144,8 +144,7 @@ export class SoundService {
     this.voices.add(voice);
     try {
       const now = context.currentTime;
-      // Muted pluck: restrained harmonics lose brightness before the fundamental fades.
-      const partials = chime ? [[1, 0.09, 0.6]] : [[1, 0.065, 0.7], [2, 0.016, 0.35], [3, 0.006, 0.2]];
+      const partials = chime ? [[1, 0.09, 0.6]] : [[1, 0.09, 1.2]];
       partials.forEach(([ratio, volume, decay]) => {
         const oscillator = context.createOscillator();
         const gain = context.createGain();
@@ -156,7 +155,7 @@ export class SoundService {
         oscillator.connect(gain);
         gain.connect(context.destination);
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(volume, now + (chime ? 0.04 : 0.025));
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.04);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + decay);
         oscillator.start(now);
         oscillator.stop(now + decay + (chime ? 0 : 0.04));
