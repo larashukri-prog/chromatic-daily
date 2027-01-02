@@ -31,9 +31,9 @@ beforeEach(() => localStorage.clear());
 
 describe('fixed color notes', () => {
   it.each([
-    ['#EF4444', 'D4', 62], ['#FD9349', 'E4', 64], ['#FDE047', 'F4', 65],
-    ['#2DD4D4', 'G4', 67], ['#8B5CF6', 'A4', 69], ['#7AC00F', 'Bb4', 70],
-    ['#EC4899', 'C5', 72], ['#3B82F6', 'D5', 74], ['#8B5C33', 'E5', 76],
+    ['#EF4444', 'D3', 50], ['#FD9349', 'E3', 52], ['#FDE047', 'F3', 53],
+    ['#2DD4D4', 'G3', 55], ['#8B5CF6', 'A3', 57], ['#7AC00F', 'Bb3', 58],
+    ['#EC4899', 'C4', 60], ['#3B82F6', 'D4', 62], ['#8B5C33', 'E4', 64],
   ])('maps %s permanently to %s', (hex, note, midi) => {
     expect(noteForColor(String(hex).toLowerCase())).toEqual({ hex, note, midi });
   });
@@ -42,25 +42,34 @@ describe('fixed color notes', () => {
     expect(noteFrequency(69)).toBe(440);
     expect(noteFrequency(74) / noteFrequency(62)).toBeCloseTo(2);
   });
+  it('lowers every color exactly one octave while retaining distinct intervals', () => {
+    const previousMidi = [62, 64, 65, 67, 69, 70, 72, 74, 76];
+    COLOR_NOTES.forEach((note, index) => {
+      expect(note.midi).toBe(previousMidi[index] - 12);
+      expect(noteFrequency(note.midi)).toBeCloseTo(noteFrequency(previousMidi[index]) / 2);
+    });
+  });
   it.each([null, '#D1D5DB', '#000000', '#FFFFFF', '#NOTREAL'])('keeps neutral or unknown %s silent', (hex) => {
     expect(noteForColor(hex)).toBeUndefined();
   });
 });
 
-describe('soft color-note sound', () => {
-  it('uses a gentle 40ms onset and fundamental-led harmonic balance', async () => {
-    const { service, gains } = audioMock(); service.setEnabled(true);
+describe('warm rounded color-note sound', () => {
+  it('uses one pure sine tone with a gentle 40ms onset', async () => {
+    const { service, gains, oscillators } = audioMock(); service.setEnabled(true);
     service.playColor('#EF4444'); await flush();
-    expect(gains).toHaveLength(3);
-    [0.09, 0.009, 0.003].forEach((volume, index) => {
+    expect(gains).toHaveLength(1);
+    expect(oscillators).toHaveLength(1);
+    expect(oscillators[0].type).toBe('sine');
+    [0.09].forEach((volume, index) => {
       expect(gains[index].gain.setValueAtTime).toHaveBeenCalledWith(0.0001, 1);
       expect(gains[index].gain.exponentialRampToValueAtTime).toHaveBeenNthCalledWith(1, volume, 1.04);
     });
   });
-  it('fades the fundamental over two seconds and cleans up each harmonic', async () => {
+  it('fades smoothly over 1.2 seconds and cleans up the tone', async () => {
     const { service, gains, oscillators } = audioMock(); service.setEnabled(true);
     service.playColor('#EF4444'); await flush();
-    [2, 1.2, 0.8].forEach((decay, index) => {
+    [1.2].forEach((decay, index) => {
       expect(gains[index].gain.exponentialRampToValueAtTime).toHaveBeenNthCalledWith(2, 0.0001, 1 + decay);
       expect(oscillators[index].stop).toHaveBeenCalledWith(1 + decay + 0.04);
     });
@@ -93,7 +102,7 @@ describe('sound lifecycle', () => {
     for (const color of COLOR_NOTES) { service.playColor(color.hex); await flush(); }
     service.playSuccessChime(); await flush();
     expect(factory).toHaveBeenCalledTimes(1);
-    expect(oscillators.filter((_, index) => index % 3 === 0).slice(0, 9).map((o) => o.frequency.value))
+    expect(oscillators.slice(0, 9).map((o) => o.frequency.value))
       .toEqual(COLOR_NOTES.map((n) => noteFrequency(n.midi)));
     expect(oscillators.at(-1).frequency.value).toBe(880);
   });
@@ -110,8 +119,8 @@ describe('sound lifecycle', () => {
     const { service, oscillators } = audioMock(); service.setEnabled(true); await flush();
     expect(oscillators).toHaveLength(0);
     service.playColor('#EF4444'); service.playColor('#EF4444'); await flush();
-    expect(oscillators).toHaveLength(6);
-    service.playColor(null); service.playColor('#D1D5DB'); await flush(); expect(oscillators).toHaveLength(6);
+    expect(oscillators).toHaveLength(2);
+    service.playColor(null); service.playColor('#D1D5DB'); await flush(); expect(oscillators).toHaveLength(2);
   });
   it('immediately stops notes and the celebration clip when muted, preventing new rewards', async () => {
     const { service, oscillators, clip, context } = audioMock(); service.setEnabled(true);
@@ -120,7 +129,7 @@ describe('sound lifecycle', () => {
     expect(clip.pause).toHaveBeenCalled(); expect(context.suspend).toHaveBeenCalled();
     expect(oscillators.every((o) => o.disconnect.mock.calls.length === 1)).toBe(true);
     service.playSuccessChime(); service.playCelebration(); service.playColor('#EF4444'); await flush();
-    expect(oscillators).toHaveLength(3); expect(clip.play).toHaveBeenCalledTimes(1);
+    expect(oscillators).toHaveLength(1); expect(clip.play).toHaveBeenCalledTimes(1);
   });
   it('never starts a delayed note or chime after mute during resume', async () => {
     localStorage.setItem(SOUND_STORAGE_KEY, 'true');
@@ -142,7 +151,7 @@ describe('sound lifecycle', () => {
     expect(oscillators[0].stop).toHaveBeenLastCalledWith(1.04);
     oscillators[0].onended();
     expect(oscillators[0].disconnect).toHaveBeenCalledTimes(1);
-    oscillators[12].onended(); expect(oscillators[12].disconnect).toHaveBeenCalledTimes(1);
+    oscillators[4].onended(); expect(oscillators[4].disconnect).toHaveBeenCalledTimes(1);
     service.stop(); expect(oscillators.every((o) => o.disconnect.mock.calls.length === 1)).toBe(true);
   });
   it('synchronizes another tab without autoplay', () => {

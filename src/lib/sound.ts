@@ -1,15 +1,15 @@
 /** Optional sound: fixed color identities, independent of daily shapes and seeds. */
 export const SOUND_STORAGE_KEY = 'chromatic-sound-enabled';
 export const COLOR_NOTES = [
-  { hex: '#EF4444', note: 'D4', midi: 62 },
-  { hex: '#FD9349', note: 'E4', midi: 64 },
-  { hex: '#FDE047', note: 'F4', midi: 65 },
-  { hex: '#2DD4D4', note: 'G4', midi: 67 },
-  { hex: '#8B5CF6', note: 'A4', midi: 69 },
-  { hex: '#7AC00F', note: 'Bb4', midi: 70 },
-  { hex: '#EC4899', note: 'C5', midi: 72 },
-  { hex: '#3B82F6', note: 'D5', midi: 74 },
-  { hex: '#8B5C33', note: 'E5', midi: 76 },
+  { hex: '#EF4444', note: 'D3', midi: 50 },
+  { hex: '#FD9349', note: 'E3', midi: 52 },
+  { hex: '#FDE047', note: 'F3', midi: 53 },
+  { hex: '#2DD4D4', note: 'G3', midi: 55 },
+  { hex: '#8B5CF6', note: 'A3', midi: 57 },
+  { hex: '#7AC00F', note: 'Bb3', midi: 58 },
+  { hex: '#EC4899', note: 'C4', midi: 60 },
+  { hex: '#3B82F6', note: 'D4', midi: 62 },
+  { hex: '#8B5C33', note: 'E4', midi: 64 },
 ] as const;
 
 export function noteForColor(hex: string | null) {
@@ -144,7 +144,7 @@ export class SoundService {
     this.voices.add(voice);
     try {
       const now = context.currentTime;
-      const partials = chime ? [[1, 0.3, 0.3]] : [[1, 0.09, 2], [2, 0.009, 1.2], [3, 0.003, 0.8]];
+      const partials = chime ? [[1, 0.3, 0.3]] : [[1, 0.09, 1.2]];
       partials.forEach(([ratio, volume, decay]) => {
         const oscillator = context.createOscillator();
         const gain = context.createGain();

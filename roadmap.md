@@ -1,5 +1,5 @@
 # Current work
-- [x] Remove recall-circle notes while preserving picker and observation audio.
-- [x] All 60 regression tests pass; latest build result is clean.
-- [x] Daily and Practice Mode browser checks pass: picker-only recall, silent placement/overwrite/removal, observation taps, mute and unchanged saved history.
-- [x] Save without publishing; report results with physical-device listening untested.
+- [x] Replace color notes with pure rounded tones one octave lower and a 1.2-second fade.
+- [x] All 61 updated pitch, lifecycle and gameplay regression tests pass; build result is clean.
+- [x] Both-mode browser checks pass for all nine lower frequencies, single-tone playback, picker-only recall, observation taps, mute, persistence and unchanged history; audio-unavailable and cross-tab checks pass.
+- [x] Save without publishing; subjective listening approval and physical-device/Safari checks remain unverified.
