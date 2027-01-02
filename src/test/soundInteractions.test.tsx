@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameGrid } from '@/components/GameGrid';
 import Index from '@/pages/Index';
 import { sound } from '@/lib/sound';
+import { getTodayString } from '@/lib/game';
 
 const solution = ['#EF4444', null, '#3B82F6', null, null, null, null];
 const gridProps = { phase: 'observation' as const, solution, playerGrid: Array(7).fill(null), result: null, selectedColor: null, verifying: false };
@@ -11,7 +12,7 @@ beforeEach(() => {
   localStorage.clear(); localStorage.setItem('hueday_onboarded', 'true'); localStorage.setItem('chromatic-has-played', 'true');
   sound.setEnabled(false);
 });
-afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe('audio-only observation', () => {
   it('plays the visible color once without calling recall and stays silent on rerender', () => {
@@ -33,13 +34,37 @@ describe('audio-only observation', () => {
 });
 
 describe('shared picker and recall actions', () => {
+  it.each([
+    ['daily', true], ['daily', false], ['practice', true], ['practice', false],
+  ] as const)('keeps an earned Speed Star silent in %s with sound enabled=%s', async (mode, enabled) => {
+    const chime = vi.spyOn(sound, 'playSuccessChime').mockImplementation(() => {});
+    const celebration = vi.spyOn(sound, 'playCelebration').mockImplementation(() => {});
+    vi.spyOn(sound, 'prepare').mockResolvedValue(null);
+    const vibrate = vi.fn();
+    vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { vibrate }));
+    if (mode === 'practice') {
+      localStorage.setItem('chromatic-daily', JSON.stringify({ lastPlayed: getTodayString(), rounds: [], finished: true }));
+    }
+    const saved = localStorage.getItem('chromatic-daily');
+    const view = render(<Index />);
+    if (enabled) fireEvent.click(screen.getByRole('button', { name: 'Turn sound on' }));
+    fireEvent.click(await screen.findByRole('button', { name: mode === 'practice' ? '✨ Keep Playing · Practice Mode' : 'Start' }));
+    // Practice starts with the existing three-second countdown.
+    fireEvent.click(await screen.findByRole('button', { name: "I'm ready" }, { timeout: 4500 }));
+    expect(view.container.querySelector('span.text-6xl')?.textContent).toBe('⭐️');
+    expect(vibrate).toHaveBeenCalledExactlyOnceWith(50);
+    await screen.findByTitle('Red');
+    expect(chime).not.toHaveBeenCalled();
+    expect(celebration).not.toHaveBeenCalled();
+    expect(localStorage.getItem('chromatic-daily')).toBe(saved);
+  });
   it('plays picker notes while recall placement, overwrite and removal stay silent without altering input rules', async () => {
     const play = vi.spyOn(sound, 'playColor').mockImplementation(() => {});
     const chime = vi.spyOn(sound, 'playSuccessChime').mockImplementation(() => {});
     const view = render(<Index />);
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
     fireEvent.click(await screen.findByRole('button', { name: "I'm ready" }));
-    await screen.findByTitle('Red'); expect(chime).toHaveBeenCalledTimes(1);
+    await screen.findByTitle('Red'); expect(chime).not.toHaveBeenCalled();
     const tile = (index: number) => view.container.querySelector<HTMLButtonElement>(`[data-ph-capture-attribute-tile-index="${index}"]`)!;
     await waitFor(() => expect(tile(0)).not.toBeDisabled());
     fireEvent.click(tile(0)); expect(play).not.toHaveBeenCalled();

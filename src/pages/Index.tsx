@@ -342,7 +342,6 @@ const Index = () => {
       setIsSpeedRound(true);
       setShowStarPop(true);
       setTimeout(() => setShowStarPop(false), 400);
-      sound.playSuccessChime();
       if (navigator.vibrate) navigator.vibrate(50);
     }
 
