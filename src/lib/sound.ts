@@ -144,7 +144,7 @@ export class SoundService {
     this.voices.add(voice);
     try {
       const now = context.currentTime;
-      const partials = chime ? [[1, 0.3, 0.3]] : [[1, 0.11, 1.7], [2, 0.028, 0.95], [3, 0.012, 0.6]];
+      const partials = chime ? [[1, 0.3, 0.3]] : [[1, 0.09, 2], [2, 0.009, 1.2], [3, 0.003, 0.8]];
       partials.forEach(([ratio, volume, decay]) => {
         const oscillator = context.createOscillator();
         const gain = context.createGain();
@@ -155,7 +155,7 @@ export class SoundService {
         oscillator.connect(gain);
         gain.connect(context.destination);
         gain.gain.setValueAtTime(chime ? volume : 0.0001, now);
-        if (!chime) gain.gain.exponentialRampToValueAtTime(volume, now + 0.012);
+        if (!chime) gain.gain.exponentialRampToValueAtTime(volume, now + 0.04);
         gain.gain.exponentialRampToValueAtTime(chime ? 0.001 : 0.0001, now + decay);
         oscillator.start(now);
         oscillator.stop(now + decay + (chime ? 0 : 0.04));

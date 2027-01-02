@@ -1,8 +1,5 @@
 # Current work
-- [x] Capture the existing 28-test and seeded-game baseline.
-- [x] Add nine optional handpan-inspired notes and one persistent global sound control.
-- [x] Wire intentional observation, picker, recall and reward audio without changing game rules.
-- [x] Add and run sound lifecycle and interaction tests: all 57 tests pass; latest build result is clean.
-- [x] Verify desktop/phone flawless daily, all mistake paths, practice success/retry, mute, reload, cross-tab preference, RTL, sharing and unavailable audio; gameplay preserved.
-- [x] Report limitations: synthesized notes need subjective listening approval; physical devices and Safari/iOS were not tested; no Arabic interface exists here.
-- [x] Save completed changes without publishing.
+- [x] Replace color notes with a gentler onset, quieter harmonics and a two-second fundamental fade; preserve pitches and rewards.
+- [x] Run audio regression tests: all 60 pass; latest build result is clean.
+- [x] Verify daily interactions, rapid taps, mute, reload and preference persistence; desktop/phone practice success and retries preserve daily history; unavailable audio and cross-tab mute checks pass.
+- [x] Save changes without publishing; subjective listening approval and physical-device/Safari checks remain unverified.

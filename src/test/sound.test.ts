@@ -47,6 +47,37 @@ describe('fixed color notes', () => {
   });
 });
 
+describe('soft color-note sound', () => {
+  it('uses a gentle 40ms onset and fundamental-led harmonic balance', async () => {
+    const { service, gains } = audioMock(); service.setEnabled(true);
+    service.playColor('#EF4444'); await flush();
+    expect(gains).toHaveLength(3);
+    [0.09, 0.009, 0.003].forEach((volume, index) => {
+      expect(gains[index].gain.setValueAtTime).toHaveBeenCalledWith(0.0001, 1);
+      expect(gains[index].gain.exponentialRampToValueAtTime).toHaveBeenNthCalledWith(1, volume, 1.04);
+    });
+  });
+  it('fades the fundamental over two seconds and cleans up each harmonic', async () => {
+    const { service, gains, oscillators } = audioMock(); service.setEnabled(true);
+    service.playColor('#EF4444'); await flush();
+    [2, 1.2, 0.8].forEach((decay, index) => {
+      expect(gains[index].gain.exponentialRampToValueAtTime).toHaveBeenNthCalledWith(2, 0.0001, 1 + decay);
+      expect(oscillators[index].stop).toHaveBeenCalledWith(1 + decay + 0.04);
+    });
+    oscillators[0].onended();
+    expect(oscillators.every((oscillator) => oscillator.disconnect.mock.calls.length === 1)).toBe(true);
+  });
+  it('leaves the existing reward chime pitch, gain and decay unchanged', async () => {
+    const { service, gains, oscillators } = audioMock(); service.setEnabled(true);
+    service.playSuccessChime(); await flush();
+    expect(oscillators).toHaveLength(1);
+    expect(oscillators[0].frequency.value).toBe(880);
+    expect(gains[0].gain.setValueAtTime).toHaveBeenCalledWith(0.3, 1);
+    expect(gains[0].gain.exponentialRampToValueAtTime).toHaveBeenCalledExactlyOnceWith(0.001, 1.3);
+    expect(oscillators[0].stop).toHaveBeenCalledWith(1.3);
+  });
+});
+
 describe('sound lifecycle', () => {
   it('starts OFF and creates no context or media while muted', async () => {
     const { service, factory, clipFactory } = audioMock();
