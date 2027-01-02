@@ -27,7 +27,7 @@ type SoundOptions = {
 
 /** Shared lifecycle for notes and existing rewards. Methods are called from gestures only. */
 export class SoundService {
-  private enabled = false;
+  private enabled = true;
   private context: AudioContext | null = null;
   private clip: HTMLAudioElement | null = null;
   private voices = new Set<Voice>();
@@ -37,7 +37,7 @@ export class SoundService {
 
   constructor(options: SoundOptions = {}) {
     this.options = options;
-    try { this.enabled = this.storage()?.getItem(SOUND_STORAGE_KEY) === 'true'; } catch { /* optional storage */ }
+    try { this.enabled = this.storage()?.getItem(SOUND_STORAGE_KEY) !== 'false'; } catch { /* optional storage */ }
   }
 
   private storage() {
@@ -52,7 +52,7 @@ export class SoundService {
 
   refreshPreference() {
     try {
-      this.enabled = this.storage()?.getItem(SOUND_STORAGE_KEY) === 'true';
+      this.enabled = this.storage()?.getItem(SOUND_STORAGE_KEY) !== 'false';
       if (!this.enabled) this.stop();
       this.listeners.forEach((listener) => listener());
     } catch { /* optional storage */ }

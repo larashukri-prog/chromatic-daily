@@ -2,7 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { sound, SOUND_STORAGE_KEY } from '@/lib/sound';
 
 export function useSound() {
-  const enabled = useSyncExternalStore(sound.subscribe, sound.getSnapshot, () => false);
+  const enabled = useSyncExternalStore(sound.subscribe, sound.getSnapshot, () => true);
 
   useEffect(() => {
     const prepare = () => { void sound.prepare(); };

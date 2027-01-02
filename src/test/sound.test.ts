@@ -92,7 +92,15 @@ describe('warm rounded color-note sound', () => {
 });
 
 describe('sound lifecycle', () => {
-  it('starts OFF and creates no context or media while muted', async () => {
+  it('defaults ON without initializing audio or changing storage', () => {
+    const { service, factory, clipFactory, oscillators, clip } = audioMock();
+    expect(service.getSnapshot()).toBe(true);
+    expect(factory).not.toHaveBeenCalled(); expect(clipFactory).not.toHaveBeenCalled();
+    expect(oscillators).toHaveLength(0); expect(clip.play).not.toHaveBeenCalled();
+    expect(localStorage.getItem(SOUND_STORAGE_KEY)).toBeNull();
+  });
+  it('restores saved OFF and creates no context or media while muted', async () => {
+    localStorage.setItem(SOUND_STORAGE_KEY, 'false');
     const { service, factory, clipFactory } = audioMock();
     expect(service.getSnapshot()).toBe(false);
     service.playColor('#EF4444'); service.playSuccessChime(); service.playCelebration();
@@ -161,7 +169,15 @@ describe('sound lifecycle', () => {
   it('synchronizes another tab without autoplay', () => {
     const { service, factory } = audioMock(); localStorage.setItem(SOUND_STORAGE_KEY, 'true');
     service.refreshPreference(); expect(service.getSnapshot()).toBe(true); expect(factory).not.toHaveBeenCalled();
-    localStorage.removeItem(SOUND_STORAGE_KEY); service.refreshPreference(); expect(service.getSnapshot()).toBe(false);
+    localStorage.setItem(SOUND_STORAGE_KEY, 'false'); service.refreshPreference(); expect(service.getSnapshot()).toBe(false);
+    localStorage.removeItem(SOUND_STORAGE_KEY); service.refreshPreference(); expect(service.getSnapshot()).toBe(true);
+    expect(factory).not.toHaveBeenCalled();
+  });
+  it('defaults ON lazily when storage cannot be read', () => {
+    const createContext = vi.fn(); const createClip = vi.fn();
+    const service = new SoundService({ storage: { getItem: () => { throw Error('blocked'); }, setItem: vi.fn() }, createContext, createClip });
+    expect(service.getSnapshot()).toBe(true);
+    expect(createContext).not.toHaveBeenCalled(); expect(createClip).not.toHaveBeenCalled();
   });
   it('tolerates unavailable audio, denied resume and blocked storage or media', async () => {
     const service = new SoundService({ storage: { getItem: () => { throw Error(); }, setItem: () => { throw Error(); } }, createContext: () => { throw Error(); }, createClip: () => { throw Error(); } });

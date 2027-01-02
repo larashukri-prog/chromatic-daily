@@ -34,6 +34,29 @@ describe('audio-only observation', () => {
 });
 
 describe('shared picker and recall actions', () => {
+  it.each(['daily', 'practice'] as const)('starts %s with sound ON when no preference is saved and preserves mute on remount', async (mode) => {
+    localStorage.removeItem('chromatic-sound-enabled'); sound.refreshPreference();
+    const play = vi.spyOn(sound, 'playColor').mockImplementation(() => {});
+    const chime = vi.spyOn(sound, 'playSuccessChime').mockImplementation(() => {});
+    vi.spyOn(sound, 'prepare').mockResolvedValue(null);
+    if (mode === 'practice') localStorage.setItem('chromatic-daily', JSON.stringify({ lastPlayed: getTodayString(), rounds: [], finished: true }));
+    const saved = localStorage.getItem('chromatic-daily');
+    const view = render(<Index />);
+    expect(screen.getByRole('button', { name: 'Turn sound off' })).toBeTruthy();
+    expect(play).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByRole('button', { name: mode === 'practice' ? '✨ Keep Playing · Practice Mode' : 'Start' }));
+    const colors = await screen.findAllByRole('button', { name: /Hear color at position/ }, { timeout: 4500 });
+    fireEvent.click(colors[0]); expect(play).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: "I'm ready" }));
+    await screen.findByTitle('Red'); expect(chime).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTitle('Red')); expect(play).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Turn sound off' }));
+    expect(sound.getSnapshot()).toBe(false);
+    expect(localStorage.getItem('chromatic-sound-enabled')).toBe('false');
+    expect(localStorage.getItem('chromatic-daily')).toBe(saved);
+    view.unmount(); sound.refreshPreference(); render(<Index />);
+    expect(screen.getByRole('button', { name: 'Turn sound on' })).toBeTruthy();
+  });
   it.each([
     ['daily', true], ['daily', false], ['practice', true], ['practice', false],
   ] as const)('keeps an earned Speed Star silent in %s with sound enabled=%s', async (mode, enabled) => {
