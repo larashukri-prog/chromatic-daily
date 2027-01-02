@@ -33,7 +33,7 @@ describe('audio-only observation', () => {
 });
 
 describe('shared picker and recall actions', () => {
-  it('emits one note for slot-then-color, placement, overwrite and removal without altering input rules', async () => {
+  it('plays picker notes while recall placement, overwrite and removal stay silent without altering input rules', async () => {
     const play = vi.spyOn(sound, 'playColor').mockImplementation(() => {});
     const chime = vi.spyOn(sound, 'playSuccessChime').mockImplementation(() => {});
     const view = render(<Index />);
@@ -46,13 +46,18 @@ describe('shared picker and recall actions', () => {
     fireEvent.click(screen.getByTitle('Red')); expect(play).toHaveBeenCalledExactlyOnceWith('#EF4444');
     await screen.findByText('1/3 colors placed'); play.mockClear();
     fireEvent.click(screen.getByTitle('Blue')); expect(play).toHaveBeenCalledExactlyOnceWith('#3B82F6'); play.mockClear();
-    fireEvent.click(tile(1)); expect(play).toHaveBeenCalledExactlyOnceWith('#3B82F6'); play.mockClear();
-    fireEvent.click(tile(0)); expect(play).toHaveBeenCalledExactlyOnceWith('#3B82F6'); play.mockClear();
-    fireEvent.click(tile(0)); expect(play).toHaveBeenCalledExactlyOnceWith('#3B82F6');
+    fireEvent.click(tile(1)); expect(play).not.toHaveBeenCalled();
+    fireEvent.click(tile(0)); expect(play).not.toHaveBeenCalled();
+    fireEvent.click(tile(0)); expect(play).not.toHaveBeenCalled();
     await waitFor(() => expect(screen.getByText('1/3 colors placed')).toBeTruthy());
     fireEvent.click(tile(2)); fireEvent.click(tile(3)); play.mockClear();
     fireEvent.click(tile(4)); expect(play).not.toHaveBeenCalled();
     expect(screen.getByText('3/3 colors placed')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    fireEvent.click(tile(0));
+    fireEvent.click(screen.getByTitle('Red')); expect(play).toHaveBeenCalledExactlyOnceWith('#EF4444');
+    play.mockClear(); fireEvent.click(tile(0)); expect(play).not.toHaveBeenCalled();
+    expect(screen.getByText('0/3 colors placed')).toBeTruthy();
   });
   it('observation taps leave the daily data and Ready control intact', async () => {
     const play = vi.spyOn(sound, 'playColor').mockImplementation(() => {});

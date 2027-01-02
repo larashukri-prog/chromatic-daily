@@ -571,7 +571,6 @@ const Index = () => {
     if (selectedColor) {
       // Tap same-color slot → clear it back to neutral
       if (newGrid[index] === selectedColor) {
-        sound.playColor(newGrid[index]);
         newGrid[index] = null;
         setPlayerGrid(newGrid);
         setActiveSlot(null);
@@ -582,7 +581,6 @@ const Index = () => {
       const isOverwrite = newGrid[index] !== null;
       const currentCount = newGrid.filter((c) => c !== null).length;
       if (!isOverwrite && currentCount >= effectiveColorCount) return;
-      sound.playColor(selectedColor);
       newGrid[index] = selectedColor;
       setPlayerGrid(newGrid);
       setActiveSlot(null);
@@ -595,7 +593,6 @@ const Index = () => {
     // No color selected
     if (newGrid[index] !== null) {
       // Tap filled slot → clear it
-      sound.playColor(newGrid[index]);
       newGrid[index] = null;
       setPlayerGrid(newGrid);
       setActiveSlot(null);
